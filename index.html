@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Запись на встречу — Росфинмониторинг</title>
+  <style>
+    :root{ --rf-blue:#0a3f8a; --rf-green:#15803d; --bg:#f6f7fb; --card:#fff; --line:#e2e8f0; --text:#0f172a; --muted:#64748b; }
+    html,body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial; color:var(--text); background:var(--bg)}
+    .wrap{max-width:1100px;margin:0 auto;padding:16px 20px}
+    .header{position:sticky;top:0;z-index:5;background:var(--rf-blue);color:#fff;border-bottom:1px solid rgba(255,255,255,.15)}
+    .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand{display:flex;align-items:center;gap:10px}
+    .badge{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-weight:700}
+    h1{margin:0;font-size:20px;font-weight:600}
+
+    .hero{padding:28px 20px 8px}
+    .grid{display:grid;grid-template-columns:1.2fr .8fr;gap:18px}
+    .title{font-size:28px;margin:0 0 8px}
+    .subtitle{color:var(--muted);margin:0}
+
+    .card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 6px 24px rgba(0,0,0,.04);padding:22px}
+    .progress{display:flex;gap:8px;margin-top:10px}
+    .progress>div{height:8px;border-radius:999px;background:#e5e7eb;flex:1}
+    .progress>div.active{background:var(--rf-blue)}
+
+    form{display:grid;gap:24px}
+    .field{display:grid;gap:8px}
+    label{font-size:14px;color:#334155}
+    input[type="text"],input[type="tel"],input[type="date"],select{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #cbd5e1;font-size:15px;background:#fff;box-sizing:border-box}
+    input:disabled,select:disabled{background:#f1f5f9;color:#94a3b8}
+    .actions{display:flex;gap:12px;justify-content:flex-end}
+    .btn{appearance:none;border:0;background:var(--rf-blue);color:#fff;padding:12px 16px;border-radius:12px;font-weight:600;cursor:pointer}
+    .btn[disabled]{opacity:.6;cursor:not-allowed}
+    .btn.outline{background:#fff;color:var(--text);border:1px solid #cbd5e1}
+    .hint{font-size:12px;color:var(--muted)}
+
+    .success{text-align:center;padding:34px 10px}
+    .ok{width:66px;height:66px;border-radius:18px;background:#e8f7ee;color:var(--rf-green);display:flex;align-items:center;justify-content:center;font-size:30px;margin:0 auto 12px}
+
+    /* Поисковый выпадающий список (кастомный select) */
+    .combo{position:relative}
+    .combo-btn{width:100%;text-align:left;padding:12px 14px;border-radius:12px;border:1px solid #cbd5e1;background:#fff;font-size:15px;cursor:pointer}
+    .combo-btn[disabled]{background:#f1f5f9;color:#94a3b8;cursor:not-allowed}
+    .combo-pop{position:absolute;left:0;right:0;top:calc(100% + 6px);background:#fff;border:1px solid #cbd5e1;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.08);padding:10px;z-index:10}
+    .combo-search{width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:14px;margin-bottom:8px}
+    .combo-list{max-height:240px;overflow:auto;border-radius:8px}
+    .combo-item{padding:10px 12px;cursor:pointer;border-radius:8px}
+    .combo-item:hover{background:#f1f5f9}
+
+    @media(max-width:900px){.grid{grid-template-columns:1fr}.title{font-size:22px}h1{font-size:18px}}
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="wrap row">
+      <div class="brand"><div class="badge">RF</div><h1>Запись на встречу — Росфинмониторинг</h1></div>
+      <nav></nav>
+    </div>
+  </header>
+
+  <main class="wrap hero">
+    <section class="grid">
+      <div>
+        <h2 class="title">Запишитесь на встречу с региональным представителем</h2>
+        <p class="subtitle">Шаги строго по порядку: регион → ведущий специалист → дата → время → ваши контакты. Доступные даты — с сегодняшнего дня и до конца следующего года.</p>
+      </div>
+      <div class="card">
+        <div class="hint">Статус</div>
+        <div class="progress" id="progress"><div class="active"></div><div></div><div></div><div></div><div></div></div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top:16px">
+      <form id="form">
+        <!-- Регион -->
+        <div class="field">
+          <label>Регион</label>
+          <div class="combo" id="regionCombo">
+            <button type="button" class="combo-btn" aria-haspopup="listbox">Выберите регион</button>
+            <div class="combo-pop" hidden>
+              <input type="text" class="combo-search" placeholder="Поиск по региону" autocomplete="off">
+              <div class="combo-list" role="listbox"></div>
+            </div>
+          </div>
+          <div class="hint">Шаг 1 из 5</div>
+        </div>
+
+        <!-- Специалист -->
+        <div class="field">
+          <label>Ведущий специалист</label>
+          <div class="combo" id="specCombo">
+            <button type="button" class="combo-btn" aria-haspopup="listbox" disabled>Сначала выберите регион</button>
+            <div class="combo-pop" hidden>
+              <input type="text" class="combo-search" placeholder="Поиск по специалисту" autocomplete="off">
+              <div class="combo-list" role="listbox"></div>
+            </div>
+          </div>
+          <div class="hint">Шаг 2 из 5</div>
+        </div>
+
+        <!-- Дата -->
+        <div class="field">
+          <label for="date">Дата встречи</label>
+          <input type="date" id="date" required disabled />
+          <div class="hint">Шаг 3 из 5</div>
+        </div>
+
+        <!-- Время -->
+        <div class="field">
+          <label for="time">Время встречи</label>
+          <select id="time" required disabled>
+            <option value="" disabled selected>Сначала выберите дату</option>
+          </select>
+          <div class="hint">Шаг 4 из 5</div>
+        </div>
+
+        <!-- Контакты -->
+        <div class="card" style="padding:16px;background:#fbfdff;border-color:#dbeafe">
+          <div class="field">
+            <label for="fio">ФИО</label>
+            <input type="text" id="fio" placeholder="Иванов Иван Иванович" required disabled />
+          </div>
+          <div class="field">
+            <label for="phone">Номер телефона</label>
+            <input type="tel" id="phone" placeholder="+7 900 000-00-00" inputmode="tel" pattern="^[+0-9()\-\s]{7,20}$" required disabled />
+            <div class="hint">Можно вводить +7, скобки и дефисы</div>
+          </div>
+          <div class="field">
+            <label for="birth">Дата рождения</label>
+            <input type="date" id="birth" required disabled />
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn outline" type="button" id="resetBtn">Сбросить</button>
+          <button class="btn" type="submit" id="submitBtn" disabled>Записаться</button>
+        </div>
+      </form>
+
+      <div id="success" class="success" style="display:none">
+        <div class="ok">✓</div>
+        <h3 style="margin:8px 0 6px;font-size:24px">Заявка отправлена</h3>
+        <p id="succDetails" class="subtitle" style="text-align:center"></p>
+        <p class="subtitle">Региональный представитель сегодня свяжется и уточнит детали встречи.</p>
+        <div class="actions" style="justify-content:center;margin-top:10px">
+          <button class="btn outline" id="newBooking">Новая запись</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="contacts" style="margin-top:18px">
+      <div class="card">
+        <h3 style="margin:0 0 8px;font-size:20px">Контакты Росфинмониторинга</h3>
+        <ul style="margin:0;padding-left:18px;line-height:1.7">
+          <li>Адрес центрального аппарата: 107450, г. Москва, ул. Мясницкая, дом 39, строение 1</li>
+          <li>Почтовый адрес: 107450, г. Москва, ул. Мясницкая, 39, стр. 1</li>
+          <li>Электронная почта: info@fedsfm.ru</li>
+          <li>Официальный сайт: https://www.fedsfm.ru</li>
+          <li>Факс: +7 (495) 607-60-60</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer style="border-top:1px solid var(--line);margin-top:26px;color:var(--muted)">
+    <div class="wrap">© <span id="year"></span> Росфинмониторинг • Демонстрационная страница записи</div>
+  </footer>
+
+  <script>
+    const $ = (sel,root=document)=>root.querySelector(sel);
+    const progressBars = Array.from(document.querySelectorAll('#progress > div'));
+    function setProgress(step){progressBars.forEach((el,i)=>el.classList.toggle('active',i<step));}
+
+    function todayISO(){const d=new Date();d.setHours(0,0,0,0);return d.toISOString().slice(0,10)}
+    function endOfNextYearISO(){const n=new Date();const d=new Date(n.getFullYear()+1,11,31,23,59,59,999);return d.toISOString().slice(0,10)}
+    function ruDate(iso){try{return new Date(iso).toLocaleDateString('ru-RU',{day:'2-digit',month:'long',year:'numeric'})}catch{return iso}}
+
+    function slots(start=9,end=18,step=30){const s=[];for(let h=start;h<=end;h++){for(let m=0;m<60;m+=step){if(h===end&&m>0)continue;const hh=String(h).padStart(2,'0');const mm=String(m).padStart(2,'0');s.push(`${hh}:${mm}`)}}return s}
+    const TIMES = slots();
+
+    const REGIONS=["Республика Адыгея","Республика Алтай","Республика Башкортостан","Республика Бурятия","Республика Дагестан","Республика Ингушетия","Кабардино-Балкарская Республика","Республика Калмыкия","Карачаево-Черкесская Республика","Республика Карелия","Республика Коми","Республика Марий Эл","Республика Мордовия","Республика Саха (Якутия)","Республика Северная Осетия — Алания","Республика Татарстан","Республика Тыва","Удмуртская Республика","Республика Хакасия","Чеченская Республика","Чувашская Республика","Алтайский край","Забайкальский край","Камчатский край","Краснодарский край","Красноярский край","Пермский край","Приморский край","Ставропольский край","Хабаровский край","Амурская область","Архангельская область","Астраханская область","Белгородская область","Брянская область","Владимирская область","Волгоградская область","Вологодская область","Воронежская область","Ивановская область","Иркутская область","Калининградская область","Калужская область","Кемеровская область","Кировская область","Костромская область","Курганская область","Курская область","Ленинградская область","Липецкая область","Магаданская область","Московская область","Мурманская область","Нижегородская область","Новгородская область","Новосибирская область","Омская область","Оренбургская область","Орловская область","Пензенская область","Псковская область","Ростовская область","Рязанская область","Самарская область","Саратовская область","Сахалинская область","Свердловская область","Смоленская область","Тамбовская область","Тверская область","Томская область","Тульская область","Тюменская область","Ульяновская область","Челябинская область","Ярославская область","Москва","Санкт‑Петербург","Еврейская автономная область","Ненецкий автономный округ","Ханты‑Мансийский автономный округ — Югра","Чукотский автономный округ","Ямало‑Ненецкий автономный округ"].sort((a,b)=>a.localeCompare(b,'ru'));
+
+    const SPECIALISTS=["Бодров Максим Иванович","Самойлов Александр Викторович","Лысов Андрей Александрович","Демидов Дмитрий Александрович","Иванова Анна Сергеевна","Петрова Мария Андреевна","Смирнов Алексей Петрович","Соколова Елена Викторовна","Кузнецов Илья Михайлович","Попова Дарья Владимировна","Васильев Николай Олегович","Морозова Ксения Игоревна","Новиков Павел Артёмович","Фёдорова Ольга Дмитриевна","Михайлов Артём Евгеньевич","Козлова Наталья Романовна","Максимов Сергей Владимирович","Егорова Татьяна Алексеевна","Сидоров Дмитрий Сергеевич","Орлова Ирина Павловна","Андреева Виктория Михайловна","Крылов Денис Валерьевич","Кравцова Алёна Сергеевна","Никитин Роман Олегович","Макарова Юлия Владимировна","Жуков Константин Викторович","Зайцева Полина Евгеньевна","Соловьёв Тимофей Андреевич","Богданова Вероника Сергеевна","Воробьёв Игорь Михайлович","Павлова Екатерина Ильинична","Голубев Кирилл Сергеевич","Виноградова Светлана Андреевна","Беляев Арсений Олегович","Комарова Анастасия Павловна","Антонов Михаил Сергеевич","Тарасова Лилия Александровна","Гаврилов Олег Геннадьевич","Данилова Елизавета Михайловна","Титов Андрей Сергеевич","Мельников Виктор Николаевич","Лебедева Маргарита Сергеевна","Семенов Артур Владимирович","Ермакова Варвара Дмитриевна","Пономарёв Алексей Николаевич","Григорьева Валерия Андреевна","Киселёв Никита Сергеевич","Степанова Алина Евгеньевна","Ильин Евгений Владимирович","Савельева Олеся Андреевна","Тихонов Владислав Олегович","Баранова Анна Олеговна","Борисов Егор Дмитриевич","Сафонова Яна Сергеевна","Фролов Данила Игоревич","Сорокина Виктория Павловна","Карпов Аркадий Сергеевич","Осипова Софья Михайловна","Сидорова Алиса Владимировна","Логинов Матвей Андреевич","Быкова Евгения Николаевна","Назаров Глеб Романович","Гордеева Оксана Петровна","Мартынов Елисей Сергеевич","Кузьмина Дарья Сергеевна","Федотова Елена Олеговна","Артемьев Илья Сергеевич","Румянцева Виктория Дмитриевна","Дмитриев Степан Владимирович","Ларионова Лидия Сергеевна","Кудрявцев Олег Игоревич","Журавлёва Алина Олеговна","Никифоров Павел Сергеевич","Рогова Надежда Викторовна","Быков Никита Андреевич","Алексеева Анастасия Романовна","Родионов Виктор Сергеевич","Суворова Анна Дмитриевна","Фомин Данил Сергеевич","Евсеева Полина Олеговна","Рыбаков Артём Дмитриевич","Калашников Игорь Сергеевич","Литвинова Ксения Андреевна","Поляков Денис Владимирович","Кочеткова Ирина Сергеевна","Гусев Максим Сергеевич","Потапова Софья Игоревна","Сазонов Михаил Олегович","Николаева Екатерина Сергеевна","Елисеева Марина Владимировна","Третьяков Антон Сергеевич","Булатова Зарина Рустемовна","Громов Артём Сергеевич","Сергеев Илья Дмитриевич","Романова Валерия Игоревна","Потёмкин Алексей Викторович","Капустина Анна Сергеевна","Маслов Егор Андреевич","Гришина Софья Александровна","Князев Даниил Сергеевич","Белова Таисия Михайловна","Дорофеев Кирилл Сергеевич","Савина Алиса Романовна","Агеев Тимур Арсеньевич","Зиновьева Алина Сергеевна","Лукин Артём Сергеевич","Миронова Варвара Андреевна","Королёв Матвей Игоревич"].sort((a,b)=>a.localeCompare(b,'ru'));
+
+    const dateInp=$('#date'); const timeSel=$('#time'); const fioInp=$('#fio'); const phoneInp=$('#phone'); const birthInp=$('#birth');
+    let regionValue=''; let specValue='';
+
+    function buildCombo(rootSel, items){
+      const root=$(rootSel), btn=$('.combo-btn',root), pop=$('.combo-pop',root), search=$('.combo-search',root), list=$('.combo-list',root);
+      function render(filter=''){
+        list.innerHTML='';
+        const data=items.filter(x=>x.toLowerCase().includes(filter.toLowerCase()));
+        if(data.length===0){const e=document.createElement('div');e.className='combo-item';e.style.color='#94a3b8';e.textContent='Ничего не найдено';list.appendChild(e);return}
+        data.forEach(x=>{const it=document.createElement('div');it.className='combo-item';it.textContent=x;it.addEventListener('click',()=>{btn.textContent=x; pop.hidden=true; root.value=x; root.dispatchEvent(new CustomEvent('choose',{detail:x}));}); list.appendChild(it);});
+      }
+      btn.addEventListener('click',()=>{ if(btn.disabled) return; pop.hidden=!pop.hidden; if(!pop.hidden){ search.value=''; render(''); search.focus(); }});
+      search.addEventListener('input',()=>render(search.value));
+      document.addEventListener('click',e=>{ if(!root.contains(e.target)) pop.hidden=true; });
+      root.setDisabled=(d)=>{btn.disabled=d};
+      root.setText=(t)=>{btn.textContent=t};
+      root.setItems=(arr)=>{items=arr; render('')};
+      root.value=''; render(''); return root;
+    }
+
+    const regionCombo=buildCombo('#regionCombo',REGIONS);
+    const specCombo=buildCombo('#specCombo',[]);
+    specCombo.setDisabled(true);
+
+    // Ограничения дат
+    dateInp.min=todayISO(); dateInp.max=endOfNextYearISO();
+
+    regionCombo.addEventListener('choose',e=>{
+      regionValue=e.detail; setProgress(2);
+      specCombo.setDisabled(false); specCombo.setText('Выберите специалиста'); specCombo.setItems(SPECIALISTS);
+      checkSubmit();
+    });
+
+    specCombo.addEventListener('choose',e=>{
+      specValue=e.detail; setProgress(3); dateInp.disabled=false; if(!dateInp.value) dateInp.focus();
+      checkSubmit();
+    });
+
+    dateInp.addEventListener('change',()=>{ timeSel.innerHTML='<option value="" disabled selected>Выберите время</option>'; TIMES.forEach(t=>{const o=document.createElement('option');o.value=t;o.textContent=t;timeSel.appendChild(o)}); timeSel.disabled=!dateInp.value; setProgress(4); });
+
+    timeSel.addEventListener('change',()=>{ const on=!!timeSel.value; fioInp.disabled=!on; phoneInp.disabled=!on; birthInp.disabled=!on; setProgress(5); checkSubmit(); });
+
+    function checkSubmit(){ const ok=regionValue && specValue && dateInp.value && timeSel.value && fioInp.value && phoneInp.value && birthInp.value && phoneInp.checkValidity(); $('#submitBtn').disabled=!ok; }
+    document.querySelector('#form').addEventListener('input',checkSubmit);
+
+    document.querySelector('#form').addEventListener('submit',e=>{
+      e.preventDefault();
+      $('#succDetails').innerHTML=`Регион: <b>${regionValue}</b> • Специалист: <b>${specValue}</b> • Дата и время: <b>${ruDate(dateInp.value)}</b> в <b>${timeSel.value}</b> • Заявитель: <b>${fioInp.value}</b>`;
+      $('#form').style.display='none'; $('#success').style.display='block'; window.scrollTo({top:0,behavior:'smooth'});
+    });
+
+    $('#newBooking').addEventListener('click',()=>window.location.reload());
+    $('#resetBtn').addEventListener('click',()=>window.location.reload());
+    $('#year').textContent=new Date().getFullYear();
+  </script>
+</body>
+</html>
